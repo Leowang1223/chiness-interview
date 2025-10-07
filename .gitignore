@@ -14,6 +14,16 @@ pnpm-debug.log*
 .env.development.local
 .env.test.local
 .env.production.local
+.env.bak
+.env.backup
+*.env.backup
+*.bak
+*.backup
+
+# --- Sensitive files ---
+secrets/
+private/
+config/secrets/
 
 # --- Build outputs / caches ---
 dist/
