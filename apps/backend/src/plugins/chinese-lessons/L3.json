@@ -1,0 +1,27 @@
+{
+  "lesson_id": "L3",
+  "title": "Asking for Names",
+  "description": "Learn how to ask someone's name and introduce your own.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "To ask 'What is your name?' say '你叫什么名字？(nǐ jiào shén me míng zì?)'. Try it!",
+      "expected_answer": "你叫什么名字？",
+      "pinyin": "nǐ jiào shén me míng zì?",
+      "english_hint": "What is your name?",
+      "encouragement": "Great! That's how you ask someone's name."
+    },
+    {
+      "id": 2,
+      "teacher": "To answer, say '我叫 (wǒ jiào) + your name'. For example: '我叫Tom (wǒ jiào Tom)' = 'My name is Tom'.",
+      "expected_answer": "我叫Tom",
+      "pinyin": "wǒ jiào Tom",
+      "english_hint": "My name is Tom",
+      "encouragement": "Awesome! You can introduce your name now."
+    }
+  ],
+  "review": {
+    "summary": "You learned how to ask and answer names.",
+    "mission": "Try introducing yourself to a new friend."
+  }
+}

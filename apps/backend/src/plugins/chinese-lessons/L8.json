@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L8",
+  "title": "At a Restaurant",
+  "description": "Practice ordering and asking for the bill.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "To ask 'Do you have...?', say '有…嗎？(yǒu … ma?)'. Example: '有米飯嗎？(Do you have rice?)'. Try it!",
+      "expected_answer": "有米飯嗎？",
+      "pinyin": "yǒu mǐ fàn ma?",
+      "english_hint": "Do you have rice?",
+      "encouragement": "Good! You can ask for food now."
+    },
+    {
+      "id": 2,
+      "teacher": "To say 'I want dumplings', say '我要餃子 (wǒ yào jiǎo zi)'.",
+      "expected_answer": "我要餃子",
+      "pinyin": "wǒ yào jiǎo zi",
+      "english_hint": "I want dumplings",
+      "encouragement": "Excellent! You can order food now."
+    },
+    {
+      "id": 3,
+      "teacher": "To ask for the bill, say '請結帳 (qǐng jié zhàng)' = 'Please bring the bill'.",
+      "expected_answer": "請結帳",
+      "pinyin": "qǐng jié zhàng",
+      "english_hint": "Please bring the bill",
+      "encouragement": "Nice! You can finish your meal politely."
+    }
+  ],
+  "review": {
+    "summary": "You practiced ordering and paying at a restaurant.",
+    "mission": "Next time, act out a restaurant dialogue."
+  }
+}

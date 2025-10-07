@@ -1,0 +1,27 @@
+{
+  "lesson_id": "L5",
+  "title": "Family Members",
+  "description": "Learn how to talk about your family members.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "'爸爸 (bà ba)' means 'father', '媽媽 (mā ma)' means 'mother'. Repeat: '爸爸, 媽媽'.",
+      "expected_answer": ["爸爸", "媽媽"],
+      "pinyin": ["bà ba", "mā ma"],
+      "english_hint": "father, mother",
+      "encouragement": "Great! You learned family words."
+    },
+    {
+      "id": 2,
+      "teacher": "To say 'He is my father', say '他是我爸爸 (tā shì wǒ bà ba)'. Try also '她是我媽媽 (tā shì wǒ mā ma)' = 'She is my mother'.",
+      "expected_answer": ["他是我爸爸", "她是我媽媽"],
+      "pinyin_examples": ["tā shì wǒ bà ba", "tā shì wǒ mā ma"],
+      "english_hint": "He is my father / She is my mother",
+      "encouragement": "Well done! You can now introduce your family."
+    }
+  ],
+  "review": {
+    "summary": "You learned basic family vocabulary.",
+    "mission": "Introduce your family next time."
+  }
+}

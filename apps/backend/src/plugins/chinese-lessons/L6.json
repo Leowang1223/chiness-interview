@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L6",
+  "title": "Time and Days",
+  "description": "Learn how to say days of the week and tell time.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "'今天 (jīn tiān)' means 'today'. '明天 (míng tiān)' means 'tomorrow'. Repeat: '今天, 明天'.",
+      "expected_answer": ["今天", "明天"],
+      "pinyin": ["jīn tiān", "míng tiān"],
+      "english_hint": "today, tomorrow",
+      "encouragement": "Good! You learned two time words."
+    },
+    {
+      "id": 2,
+      "teacher": "To ask 'What day is today?', say '今天星期几？(jīn tiān xīng qī jǐ?)'. Try saying it!",
+      "expected_answer": "今天星期几？",
+      "pinyin": "jīn tiān xīng qī jǐ?",
+      "english_hint": "What day is today?",
+      "encouragement": "Nice work! You can ask the day now."
+    },
+    {
+      "id": 3,
+      "teacher": "To say 'It is Monday', say '今天星期一 (jīn tiān xīng qī yī)'.",
+      "expected_answer": "今天星期一",
+      "pinyin": "jīn tiān xīng qī yī",
+      "english_hint": "Today is Monday",
+      "encouragement": "Excellent! You can tell days now."
+    }
+  ],
+  "review": {
+    "summary": "You learned time and days.",
+    "mission": "Tell me what day it is today!"
+  }
+}

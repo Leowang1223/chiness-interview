@@ -1,0 +1,39 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-02T13:05:21.055Z",
+    "answer": "那圖是誰做的?\n我\n你做的?\n嗯",
+    "answeredAt": "2025-09-02T13:05:21.055Z",
+    "thinkingTime": 1,
+    "answeringTime": 6
+  },
+  {
+    "index": 1,
+    "question": "你在過去學習歷程中，最具代表性的成果是什麼",
+    "askedAt": "2025-09-02T13:05:21.070Z",
+    "answer": "那個就是封面頁A是不是要改嗎？嗯 然後我",
+    "answeredAt": "2025-09-02T13:05:21.070Z",
+    "thinkingTime": 0,
+    "answeringTime": 6
+  },
+  {
+    "index": 2,
+    "question": "你對未來五年或十年的規劃是什麼",
+    "askedAt": "2025-09-02T13:05:21.074Z",
+    "answer": "好,剛剛",
+    "answeredAt": "2025-09-02T13:05:21.074Z",
+    "thinkingTime": 0,
+    "answeringTime": 6
+  },
+  {
+    "index": 3,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-02T13:05:21.078Z",
+    "answer": "準備要 這是9月5號。 準備要",
+    "answeredAt": "2025-09-02T13:05:21.078Z",
+    "completed": true,
+    "thinkingTime": 2,
+    "answeringTime": 7
+  }
+]

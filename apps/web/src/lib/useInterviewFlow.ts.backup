@@ -1,0 +1,726 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { apiGetQuestions, apiGetLessonContent, apiLog, apiStt, apiTts } from './api'
+import { ttsPlayer } from './ttsPlayer'
+import type { PlaybackStrategy, QuestionData } from './strategies'
+import { TTSStrategy } from './strategies/TTSStrategy'
+import { VideoStrategy } from './strategies/VideoStrategy'
+
+export type FlowItem = { role: 'system' | 'user'; text: string }
+
+export type QuestionItem = { question: string; answer_hint?: string[]; advice?: string[]; videoPath?: string }
+
+export type LessonStep = {
+  teacher: string
+  expected_answer: string
+  pinyin?: string
+  hints?: string[]
+  encouragement?: string
+}
+
+export type LessonItem = {
+  id: string
+  title: string
+  description?: string
+  steps: LessonStep[]
+}
+
+export type UseInterviewFlowOptions = {
+  interviewType?: string
+}
+
+// ç§»é™¤?è¦½??TTS ?™æ´ï¼Œå?ä½¿ç”¨ Gemini ?¢ç?ä¹‹éŸ³??
+export function useInterviewFlow(options?: UseInterviewFlowOptions) {
+  const { interviewType = 'self_intro' } = options || {}
+
+  const [sessionId] = useState<string>(() => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
+  const [questions, setQuestions] = useState<QuestionItem[]>([])
+  const [lessons, setLessons] = useState<LessonItem[]>([])
+  const [currentLessonIndex, setCurrentLessonIndex] = useState<number>(-1)
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(-1)
+  const [currentIndex, setCurrentIndex] = useState<number>(-1)
+  const [items, setItems] = useState<FlowItem[]>([])
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const [isPreparingAudio, setIsPreparingAudio] = useState(false)
+  const [isFinished, setIsFinished] = useState(false)
+  const [currentVideo, setCurrentVideo] = useState<HTMLVideoElement | null>(null)
+  const [playbackMode, setPlaybackMode] = useState<'video' | 'tts' | undefined>(undefined)
+  
+  // è¨ˆæ??¸æ??²å?ï¼ˆstate ?¨æ–¼ UI?ref ?¨æ–¼?Œæ­¥å­˜å??¿å? setState å»¶é²ï¼?  const [timingData, setTimingData] = useState<Map<number, { thinkingTime: number; answeringTime: number }>>(new Map())
+  const timingDataRef = useRef<Map<number, { thinkingTime: number; answeringTime: number }>>(new Map())
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const chunksRef = useRef<Blob[]>([])
+  const recordMimeRef = useRef<string>('')
+  // ç°¡å–®?„éŸ³?»å¿«?–ï??…ä??™ç•¶?é??‡ä?ä¸€é¡Œï??¿å?ä½”ç”¨å¤ªå?è¨˜æ†¶é«?  const audioCacheRef = useRef<Map<number, { base64: string; mime: string }>>(new Map())
+  // ?²æ­¢?è??Ÿå??‡ä½µ?¼è???  const isLoadingRef = useRef<boolean>(false)
+  // å°±ç??€?‹ï?TTS ç¬¬ä?é¡ŒéŸ³?»ã€å½±?‡é?è¼‰æ•¸
+  const [firstAudioReady, setFirstAudioReady] = useState(false)
+  const [videoPreloadedCount, setVideoPreloadedCount] = useState(0)
+  const preparedVideoIndexesRef = useRef<Set<number>>(new Set())
+  const videoPreloadGoalRef = useRef<number>(1)
+
+  useEffect(() => {
+    console.log('[Flow] hook mounted, interviewType=', interviewType, 'sessionId=', sessionId)
+    ;(async () => {
+      try {
+        console.log('[Flow] ?‹å??¼å« apiGetQuestions...')
+        const resp = await apiGetQuestions(interviewType) as any
+        console.log('[Flow] API ?æ?:', resp)
+        
+        // æ£€?¥æ˜¯?¦æ? lessons ?°æ®ï¼ˆä¸­?‡å­¦ä¹ æ¨¡å¼ï?
+        if (resp.lessons && Array.isArray(resp.lessons)) {
+          console.log('[Flow] æª¢æ¸¬??lessons ?¼å?ï¼Œä½¿?¨ä¸­?‡å­¸ç¿’æ¨¡å¼?)
+          const lessonList: LessonItem[] = resp.lessons.map((lesson: any) => ({
+            id: lesson.id,
+            title: lesson.title,
+            description: lesson.description,
+            steps: lesson.steps || []
+          }))
+          console.log('[Flow] lessons preloaded:', lessonList.length, 'playbackMode from API:', resp?.playbackMode)
+          setLessons(lessonList)
+          setQuestions([]) // æ¸…ç©ºä¼ ç??®é?
+        } else {
+          // ä¼ ç??¢è?æ¨¡å?
+          console.log('[Flow] ä½¿ç”¨?³çµ±?¢è©¦æ¨¡å?')
+          const list: QuestionItem[] = Array.isArray(resp?.questions)
+            ? resp.questions.map((q: any, idx: number) => {
+                if (typeof q === 'string') return { question: q } as QuestionItem
+                const base = { question: q.question, answer_hint: q.answer_hint, advice: q.advice } as QuestionItem
+                if (typeof q.videoPath === 'string') (base as any).videoPath = q.videoPath
+                return base
+              })
+            : []
+          console.log('[Flow] questions preloaded:', list.length, 'playbackMode from API:', resp?.playbackMode)
+          setQuestions(list)
+          setLessons([]) // æ¸…ç©º lessons
+        }
+        
+        console.log('[Flow] API ?æ?ä¸­ç? playbackMode:', resp?.playbackMode)
+        if (resp?.playbackMode === 'video' || resp?.playbackMode === 'tts') {
+          console.log('[Flow] ??ä½¿ç”¨ API ?å‚³??playbackMode:', resp.playbackMode)
+          setPlaybackMode(resp.playbackMode)
+        } else {
+          console.log('[Flow] ??API æ²’æ??å‚³?‰æ???playbackMode:', resp?.playbackMode)
+          // ?¨æ?è§?±º?¹æ?ï¼šå???API æ²’æ?è¿”å? playbackModeï¼Œæ ¹?šé??®å…§å®¹åˆ¤??          const hasVideoPath = (resp.lessons && resp.lessons.some((l: any) => l.steps?.some((s: any) => s.videoPath))) ||
+                               (resp.questions && resp.questions.some((q: any) => q.videoPath))
+          const defaultMode = hasVideoPath ? 'video' : 'tts'
+          console.log('[Flow] ?? ä½¿ç”¨?ªå??¤æ–·??playbackMode:', defaultMode, '(? ç‚ºé¡Œç›®', hasVideoPath ? '?? : 'æ²’æ?', 'videoPath)')
+          setPlaybackMode(defaultMode)
+        }
+        // ?ç½®å°±ç??€??        setFirstAudioReady(false)
+        setVideoPreloadedCount(0)
+        preparedVideoIndexesRef.current.clear()
+            } catch (e) {
+        console.error('[Flow] preload questions/lessons failed:', e)
+        console.error('[Flow] ?¯èª¤è©³æ?:', {
+          message: (e as Error)?.message,
+          stack: (e as Error)?.stack,
+          name: (e as Error)?.name
+        })
+      }
+    })()
+  }, [interviewType, sessionId])
+
+  const loadQuestions = useCallback(async (): Promise<{ list: QuestionItem[]; lessons: LessonItem[]; mode: 'video' | 'tts' | undefined }> => {
+    const resp = await apiGetQuestions(interviewType) as any
+    
+    let questionsList: QuestionItem[] = []
+    let lessonsList: LessonItem[] = []
+    
+    // æ£€?¥æ˜¯?¦æ? lessons ?°æ®ï¼ˆä¸­?‡å­¦ä¹ æ¨¡å¼ï?
+    if (resp.lessons && Array.isArray(resp.lessons)) {
+      lessonsList = resp.lessons.map((lesson: any) => ({
+        id: lesson.id,
+        title: lesson.title,
+        description: lesson.description,
+        steps: lesson.steps || []
+      }))
+    } else {
+      // ä¼ ç??¢è?æ¨¡å?
+      questionsList = Array.isArray(resp?.questions)
+        ? resp.questions.map((q: any, idx: number) => {
+            if (typeof q === 'string') return { question: q } as QuestionItem
+            const base = { question: q.question, answer_hint: q.answer_hint, advice: q.advice } as QuestionItem
+            if (typeof q.videoPath === 'string') (base as any).videoPath = q.videoPath
+            return base
+          })
+        : []
+    }
+    
+    const mode: 'video' | 'tts' | undefined = (resp?.playbackMode === 'video' || resp?.playbackMode === 'tts') ? resp.playbackMode : undefined
+    console.log('[Flow] loadQuestions -> questions:', questionsList.length, 'lessons:', lessonsList.length, 'mode=', mode)
+    // ?Œæ­¥?´æ–°?€?‹ï?ä½†å??•æ±ºç­–è?ä»¥æœ¬?°å??³å€¼ç‚ºæº–ï??¿å? setState å»¶é²
+    setQuestions(questionsList)
+    setLessons(lessonsList)
+    if (mode) setPlaybackMode(mode)
+    return { list: questionsList, lessons: lessonsList, mode }
+  const loadLessonContent = useCallback(async (lessonId: string): Promise<LessonItem | null> => {
+    try {
+      const lessonData = await apiGetLessonContent(interviewType, lessonId)
+      const lesson: LessonItem = {
+        id: lessonData.id,
+        title: lessonData.title,
+        description: lessonData.description,
+        steps: lessonData.steps || []
+      }
+      console.log('[Flow] loadLessonContent ->', lessonId, 'steps:', lesson.steps.length)
+      return lesson
+    } catch (error) {
+      console.error('[Flow] loadLessonContent failed:', error)
+      return null
+    }
+  }, [interviewType])
+
+  const appendSystem = useCallback((text: string) => {
+    setItems(prev => prev.concat({ role: 'system', text }))
+  }, [])
+  const appendUser = useCallback((text: string) => {
+    setItems(prev => prev.concat({ role: 'user', text }))
+  }, [])
+
+  // ?´æ–°è¨ˆæ??¸æ?
+  const updateTimingData = useCallback((questionIndex: number, thinkingTime: number, answeringTime: number) => {
+    // ?ˆæ›´??refï¼Œç¢ºä¿å?çºŒç??³å¯è®€
+    const nextMap = new Map(timingDataRef.current)
+    nextMap.set(questionIndex, { thinkingTime, answeringTime })
+    timingDataRef.current = nextMap
+    // ?å?æ­¥åˆ° stateï¼ˆä??¯èƒ½??UI é¡¯ç¤ºä½¿ç”¨ï¼?    setTimingData(nextMap)
+    try {
+      console.log('[Flow] updateTimingData -> index=', questionIndex, 'thinkingTime=', thinkingTime, 'answeringTime=', answeringTime)
+    } catch {}
+  }, [])
+
+  // ä¿å?å®Œæ•´?¢è©¦è¨˜é??°å?ç«?  const saveCompleteInterview = useCallback(async (finalItems: FlowItem[]) => {
+    console.log('[Flow] ?‹å?ä¿å?å®Œæ•´?¢è©¦è¨˜é?...')
+    try { console.log('[Flow] timingData snapshot:', Array.from(timingData.entries())) } catch {}
+    try { console.log('[Flow] timingDataRef snapshot:', Array.from(timingDataRef.current.entries())) } catch {}
+    
+    try {
+      // å°‡è??¶é?ä¸­ç?å°è©±è¨˜é?è½‰æ??ºå?ç«¯æ ¼å¼?      const interviewData: any[] = []
+      let currentQuestionIndex = -1
+      
+      for (let i = 0; i < finalItems.length; i++) {
+        const item = finalItems[i]
+        
+        if (item.role === 'system') {
+          // ç³»çµ±?é?
+          currentQuestionIndex++
+          const entry: any = {
+            index: currentQuestionIndex,
+            question: item.text,
+            askedAt: new Date().toISOString() // ä½¿ç”¨?¶å??‚é?ï¼Œå??ºæ??‘æ??‰è??„ç¢º?‡æ???          }
+          
+          // æ·»å?è¨ˆæ??¸æ?
+          const timing = timingDataRef.current.get(currentQuestionIndex)
+          if (timing) {
+            entry.thinkingTime = timing.thinkingTime
+            entry.answeringTime = timing.answeringTime
+          }
+          
+          interviewData.push(entry)
+        } else if (item.role === 'user') {
+          // ?¨æˆ¶?ç?
+          if (currentQuestionIndex >= 0) {
+            const existingEntry = interviewData.find(entry => entry.index === currentQuestionIndex)
+            if (existingEntry) {
+              existingEntry.answer = item.text
+              existingEntry.answeredAt = new Date().toISOString()
+              // ç¢ºä??ˆä½µç­”æ??‚ä?å¸¶å…¥è¨ˆæ??¸æ?
+              const timing = timingDataRef.current.get(currentQuestionIndex)
+              console.log('[Flow] ?ˆä½µç­”æ??‚ç? timing ?¸æ?:', { currentQuestionIndex, timing })
+              if (timing) {
+                existingEntry.thinkingTime = timing.thinkingTime
+                existingEntry.answeringTime = timing.answeringTime
+              }
+            } else {
+              // å¦‚æ?æ²’æ?å°æ??„å?é¡Œï??µå»ºä¸€?‹æ–°?„å?ç­”è???              const entry: any = {
+                index: currentQuestionIndex,
+                answer: item.text,
+                answeredAt: new Date().toISOString()
+              }
+              
+              // æ·»å?è¨ˆæ??¸æ?
+              const timing = timingDataRef.current.get(currentQuestionIndex)
+              if (timing) {
+                entry.thinkingTime = timing.thinkingTime
+                entry.answeringTime = timing.answeringTime
+              }
+              
+              interviewData.push(entry)
+            }
+          }
+        }
+      }
+      
+      // æ¨™è??¢è©¦å®Œæ?
+      if (interviewData.length > 0) {
+        const lastEntry = interviewData[interviewData.length - 1]
+        lastEntry.completed = true
+      }
+      
+      console.log('[Flow] æº–å?ä¿å??„æ•¸??', interviewData)
+      
+      // ä¸€æ¬¡æ€§ä?å­˜æ??‰æ•¸??      for (const entry of interviewData) {
+        try {
+          try { console.log('[Flow] apiLog payload ->', { index: entry.index, question: entry.question, hasAnswer: typeof entry.answer === 'string', thinkingTime: entry.thinkingTime, answeringTime: entry.answeringTime, completed: entry.completed }) } catch {}
+          await apiLog({ 
+            sessionId, 
+            index: entry.index, 
+            question: entry.question,
+            answer: entry.answer,
+            completed: entry.completed,
+            thinkingTime: entry.thinkingTime,
+            answeringTime: entry.answeringTime,
+          })
+        } catch (error) {
+          console.warn('[Flow] ä¿å??®å€‹è??„å¤±??', error)
+        }
+      }
+      
+      console.log('[Flow] å®Œæ•´?¢è©¦è¨˜é?ä¿å?å®Œæ?')
+    } catch (error) {
+      console.error('[Flow] ä¿å?å®Œæ•´?¢è©¦è¨˜é?å¤±æ?:', error)
+    }
+  }, [sessionId])
+
+  // ?±ç”¨?„è?æºæ??†å‡½?¸ï??Œæ­¥?ˆæœ¬ï¼Œç”¨??beforeunloadï¼?  const cleanupResources = useCallback(() => {
+    console.log('[Flow] ?‹å?æ¸…ç?è³‡æ?')
+    
+    // ?œæ­¢?„éŸ³
+    if (isRecording && mediaRecorderRef.current) {
+      try {
+        mediaRecorderRef.current.stop()
+      } catch (e) {
+        console.warn('[Flow] ?œæ­¢?„éŸ³?‚ç™¼?ŸéŒ¯èª?', e)
+      }
+    }
+    
+    // æ¸…ç??³é »å¿«å?
+    audioCacheRef.current.clear()
+    
+    // ?œæ­¢?¶å?å½±ç??­æ”¾
+    if (currentVideo) {
+      try {
+        currentVideo.pause()
+        currentVideo.currentTime = 0
+      } catch (e) {
+        console.warn('[Flow] ?œæ­¢å½±ç??­æ”¾?‚ç™¼?ŸéŒ¯èª?', e)
+      }
+    }
+    
+    // æ¸…ç? MediaStream
+    if (mediaRecorderRef.current?.stream) {
+      try {
+        const stream = mediaRecorderRef.current.stream
+        stream.getTracks().forEach(track => {
+          try { track.stop() } catch {}
+        })
+      } catch (e) {
+        console.warn('[Flow] æ¸…ç? MediaStream ?‚ç™¼?ŸéŒ¯èª?', e)
+      }
+    }
+    
+    // æ¸…ç?å½±ç?å¿«å?
+    preparedVideoIndexesRef.current.clear()
+    
+    console.log('[Flow] è³‡æ?æ¸…ç?å®Œæ?')
+  }, [isRecording, currentVideo])
+
+  // ===== Strategies =====
+  const ttsStrategy = useMemo(() => new TTSStrategy(), [])
+  const videoStrategy = useMemo(() => new VideoStrategy(), [])
+
+  const pickStrategy = useCallback((i: number): PlaybackStrategy => {
+    if (playbackMode === 'video') return videoStrategy
+    if (playbackMode === 'tts') return ttsStrategy
+    // fallback: default to TTS if unknown
+    return ttsStrategy
+  }, [playbackMode, ttsStrategy, videoStrategy])
+
+  // ?Œæ™¯?è?ï¼ˆå…¨??video æ¨¡å?ï¼‰ï??¨å?å¾—é??®å??è?ç¬?1ï½? é¡?  useEffect(() => {
+    if (playbackMode !== 'video') return
+    if (!questions || questions.length === 0) return
+    const maxPreload = Math.min(3, questions.length)
+    ;(async () => {
+      for (let i = 0; i < maxPreload; i++) {
+        if (preparedVideoIndexesRef.current.has(i)) continue
+        const q = questions[i]
+        try {
+          await videoStrategy.prepareQuestion(i, { question: q.question, playbackType: 'video', videoPath: q.videoPath })
+          preparedVideoIndexesRef.current.add(i)
+          setVideoPreloadedCount(preparedVideoIndexesRef.current.size)
+        } catch {}
+      }
+    })()
+  }, [playbackMode, questions, videoStrategy])
+
+  // ?å?æº–å??é???TTS ?³é »ï¼Œä?ä¸æ’­??  const prepareQuestionAudio = useCallback(async (i: number) => {
+    if (i < 0 || i >= questions.length) return
+    if (audioCacheRef.current.has(i)) return
+    const text = questions[i]?.question
+    try {
+      console.log('?“¦ ?å?ç¬?, i + 1, 'é¡?TTS...')
+      const tts = await apiTts(text)
+      if (tts && tts.audioBase64) {
+        // ?…ä??™è‡³å¤šå…©ç­†ï??¶å??‡ä?ä¸€é¡?        if (audioCacheRef.current.size >= 2) {
+          const smallestKey = Math.min(...Array.from(audioCacheRef.current.keys()))
+          audioCacheRef.current.delete(smallestKey)
+        }
+        audioCacheRef.current.set(i, { base64: tts.audioBase64, mime: tts.mime })
+        if (i === 0) setFirstAudioReady(true)
+        console.log('?“¦ ?å?å®Œæ? ç¬?, i + 1, 'é¡? cacheSize=', audioCacheRef.current.size)
+      }
+    } catch (e) {
+      console.warn('?“¦ ?å?å¤±æ? ç¬?, i + 1, 'é¡?', e)
+    }
+  }, [questions])
+
+  // ?­æ”¾?‡å?é¡Œç›®ï¼ˆè‹¥å¿«å??½ä¸­?‡å³?‚æ’­?¾ï??¦å??¾å?ï¼?  const playQuestion = useCallback(async (i: number) => {
+    if (i < 0 || i >= questions.length) return
+    setCurrentIndex(i)
+    const text = questions[i]?.question
+    
+    console.log('?¯ ?‹å??­æ”¾ç¬?, i + 1, 'é¡?', text);
+    appendSystem(text)
+    setIsPlaying(true)
+    
+    try {
+      setIsPreparingAudio(true)
+      const strategy = pickStrategy(i)
+      // Back-compat: keep existing audio caching for TTSStrategy only
+      if (strategy instanceof TTSStrategy) {
+        let base64: string | null = null
+        let mime: string | undefined = undefined
+        const cached = audioCacheRef.current.get(i)
+        if (cached) {
+          console.log('?“¦ ?½ä¸­å¿«å? ç¬?, i + 1, 'é¡?)
+          base64 = cached.base64
+          mime = cached.mime
+          setIsPreparingAudio(false)
+          console.log('???³é »å°±ç?, MIME:', mime, 'len:', base64?.length)
+          console.log('?? ?‹å??­æ”¾?³é »...');
+          await ttsPlayer.enqueueBase64Audio(base64!, mime)
+          console.log('?µ ?³é »å·²å??¥æ’­?¾é???);
+        } else {
+          console.log('?¤ ?¼å« TTS API...')
+          const tts = await apiTts(text)
+          if (!tts || !tts.audioBase64) throw new Error('empty tts')
+          base64 = tts.audioBase64
+          mime = tts.mime
+          audioCacheRef.current.set(i, { base64, mime })
+          setIsPreparingAudio(false)
+          console.log('???³é »å°±ç?, MIME:', mime, 'len:', base64?.length)
+          console.log('?? ?‹å??­æ”¾?³é »...');
+          await ttsPlayer.enqueueBase64Audio(base64!, mime)
+          console.log('?µ ?³é »å·²å??¥æ’­?¾é???);
+        }
+      } else {
+        // Video strategy path
+        if (strategy instanceof VideoStrategy) {
+          const prepared = (strategy as VideoStrategy).getPreparedVideo(i)
+          if (prepared) setCurrentVideo(prepared)
+        }
+        console.log('?¬ ?‹å??­æ”¾å½±ç?...')
+        await strategy.playQuestion(i, { question: text, playbackType: 'video', videoPath: questions[i]?.videoPath })
+        // ?´æ–°?¶å?å½±ç??€??        if (strategy instanceof VideoStrategy) {
+          setCurrentVideo(strategy.getCurrentVideo())
+        }
+        console.log('??å½±ç??­æ”¾å®Œæ?')
+      }
+      // ç«‹å³?¨æ’­?¾å??æ?è§¸ç™¼ï¼Œé¿?é?å¤–å»¶??      setTimeout(async () => {
+        setIsPlaying(false)
+        console.log('?¹ï? ?­æ”¾çµæ?ï¼Œé??³æ??•å·²?Ÿç”¨');
+        try { await ttsPlayer.playBeep(1200, 180, 0.35, 2, 80) } catch {}
+      }, 10)
+
+      // ?Œæ™¯?å?ä¸‹ä?é¡?      const next = i + 1
+      if (next < questions.length) {
+        const nextQ = questions[next]
+        const nextStrategy = pickStrategy(next)
+        if (nextStrategy instanceof TTSStrategy) {
+          void prepareQuestionAudio(next)
+        } else {
+          void nextStrategy.prepareQuestion(next, { question: nextQ.question, playbackType: 'video', videoPath: nextQ.videoPath })
+        }
+      }
+    } catch (error) {
+      console.error('??TTS ?­æ”¾å¤±æ?ï¼ˆä?ä½¿ç”¨?è¦½?¨å??´ï?:', error);
+      setIsPlaying(false)
+      setIsPreparingAudio(false)
+    }
+  }, [appendSystem, apiTts, questions, sessionId, prepareQuestionAudio, pickStrategy])
+
+  const startInterview = useCallback(async () => {
+    if (isLoadingRef.current) {
+      console.log('???¢è©¦?Ÿå??²è?ä¸­ï?å¿½ç•¥?è?è«‹æ?')
+      return
+    }
+    isLoadingRef.current = true
+    console.log('?? ?‹å??¢è©¦æµç?...')
+    setIsFinished(false)
+
+    try {
+      // ä»¥æœ¬?°è??¸ç¢ºä¿è??™å°±ç·’ï??¿å?ä¾è³´ setState ?‚å?
+      let localList = questions
+      let localMode = playbackMode
+      if (localList.length === 0 || localMode === undefined) {
+        console.log('?? è¼‰å…¥?¢è©¦é¡Œç›®?‡æ’­?¾æ¨¡å¼?..')
+        const { list, mode } = await loadQuestions()
+        localList = list
+        localMode = mode
+        console.log('??é¡Œç›®è¼‰å…¥å®Œæ?ï¼Œå…±', localList.length, 'é¡? mode=', localMode)
+      }
+
+      if (!localList || localList.length === 0) {
+        console.warn('? ï? ?¡é??®å¯?¨ï??–æ??Ÿå?')
+        return
+      }
+
+      console.log('?? è§???³é »?­æ”¾??..')
+      await ttsPlayer.unlock()
+
+      // æº–å?ç¬¬ä?é¡?      setCurrentIndex(0)
+      setIsPreparingAudio(true)
+
+      const firstQ = localList[0]
+      const firstStrategy: PlaybackStrategy = ((): PlaybackStrategy => {
+        if (localMode === 'video') return videoStrategy
+        if (localMode === 'tts') return ttsStrategy
+        // ?ªæ?ç¢ºæ?å®šæ?ï¼Œä?é¡Œç›®?¯å¦??videoPath ?¤æ–·
+        return firstQ?.videoPath ? videoStrategy : ttsStrategy
+      })()
+
+      if (firstStrategy instanceof TTSStrategy) {
+        try {
+          // ?´æ¥ä»¥æœ¬?°é??®æ?å­—é??–ï??¿å?ä¾è³´ state.questions
+          if (!audioCacheRef.current.has(0)) {
+            console.log('?“¦ ?å?ç¬?1 é¡?TTS(?¬åœ°) ...')
+            const tts = await apiTts(firstQ.question)
+            if (tts && tts.audioBase64) {
+              audioCacheRef.current.set(0, { base64: tts.audioBase64, mime: tts.mime })
+            }
+          }
+          setFirstAudioReady(true)
+        } finally {
+          setIsPreparingAudio(false)
+        }
+      } else {
+        await firstStrategy.prepareQuestion(0, { question: firstQ.question, playbackType: 'video', videoPath: firstQ.videoPath })
+        preparedVideoIndexesRef.current.add(0)
+        setVideoPreloadedCount(preparedVideoIndexesRef.current.size)
+        const prepared = videoStrategy.getPreparedVideo(0)
+        if (prepared) setCurrentVideo(prepared)
+        setIsPreparingAudio(false)
+      }
+    } catch (err) {
+      console.error('???¢è©¦?Ÿå?å¤±æ?:', err)
+      setIsPreparingAudio(false)
+    } finally {
+      isLoadingRef.current = false
+    }
+  }, [loadQuestions, questions, playbackMode, ttsStrategy, videoStrategy])
+
+  useEffect(() => {
+    console.log('[Flow] state:', { currentIndex, isPlaying, isRecording, qLen: questions.length, itemsLen: items.length })
+  }, [currentIndex, isPlaying, isRecording, questions.length, items.length])
+
+  const startRecording = useCallback(async () => {
+    if (isPlaying) return
+    if (isRecording) return
+    const stream: MediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    // ?¸æ??€?©å??„éŸ³è¨Šæ ¼å¼ï??ªå? opusï¼?    let preferredMime = ''
+    if (typeof MediaRecorder !== 'undefined') {
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+        preferredMime = 'audio/webm;codecs=opus'
+      } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) {
+        preferredMime = 'audio/webm'
+      } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')) {
+        preferredMime = 'audio/ogg;codecs=opus'
+      }
+    }
+    recordMimeRef.current = preferredMime
+    const mr = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream)
+    chunksRef.current = []
+    mr.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data) }
+    mr.onstop = () => {
+      const tracks: MediaStreamTrack[] = stream.getTracks()
+      for (const track of tracks) {
+        try { track.stop() } catch {}
+      }
+      mediaRecorderRef.current = null
+    }
+    mediaRecorderRef.current = mr
+    mr.start()
+    setIsRecording(true)
+  }, [isPlaying, isRecording])
+
+  const stopRecording = useCallback(async () => {
+    if (!isRecording) return
+    const mr = mediaRecorderRef.current
+    setIsRecording(false)
+    // ?œæ­¢ä¸¦ç?å¾?stop äº‹ä»¶ï¼Œç¢ºä¿æ?å¾Œä??‹è??™ç?æ®µå·²?¨å…¥
+    if (mr) {
+      const stopped = new Promise<void>((resolve) => {
+        const handler = () => {
+          try { mr.removeEventListener('stop', handler as any) } catch {}
+          resolve()
+        }
+        try { mr.addEventListener('stop', handler as any, { once: true } as any) } catch { resolve() }
+      })
+      const timeout = new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 1500))
+      // ?ˆç™¼??stop ?‡ä»¤ï¼Œå?ç­‰å? onstop ?–è???      try { mr.stop() } catch {}
+      const result = await Promise.race([stopped, timeout])
+      if (result === 'timeout') {
+        console.warn('[Flow] MediaRecorder.stop() è¶…æ?ï¼Œå¼·?¶æ??†éº¥?‹é¢¨è³‡æ?')
+        // å¼·åˆ¶ä¿éšªï¼šé??‰æ???tracks ä¸¦æ?ç©ºå???        try {
+          const stream = mr.stream
+          if (stream) {
+            const tracks: MediaStreamTrack[] = stream.getTracks()
+            for (const track of tracks) {
+              try { track.stop() } catch {}
+            }
+          }
+        } catch {}
+        mediaRecorderRef.current = null
+      }
+    }
+    console.log('[Flow] ?„éŸ³?œæ­¢ï¼Œchunks ?¸é?:', chunksRef.current.length)
+    
+    // æª¢æŸ¥?¯å¦?‰é??³è???    if (chunksRef.current.length === 0) {
+      console.error('[Flow] æ²’æ??„éŸ³è³‡æ?ï¼?)
+      return
+    }
+    
+    const typeHint = recordMimeRef.current || 'audio/webm'
+    const blob = new Blob(chunksRef.current, { type: typeHint })
+    console.log('[Flow] Blob å»ºç?å®Œæ?ï¼Œtype:', blob.type, 'size:', blob.size, 'bytes')
+    
+    const ab = await blob.arrayBuffer()
+    console.log('[Flow] ArrayBuffer å¤§å?:', ab.byteLength, 'bytes')
+    
+    // Convert ArrayBuffer to base64 using a more compatible method
+    const uint8Array = new Uint8Array(ab)
+    let binary = ''
+    for (let i = 0; i < uint8Array.length; i++) {
+      binary += String.fromCharCode(uint8Array[i])
+    }
+    const base64 = btoa(binary)
+    console.log('[Flow] Base64 è½‰æ?å®Œæ?ï¼Œé•·åº?', base64.length, 'chars')
+    
+    // æª¢æŸ¥ base64 ?¯å¦?ºç©º
+    if (!base64 || base64.length === 0) {
+      console.error('[Flow] Base64 è½‰æ?å¤±æ?ï¼?)
+      return
+    }
+    
+    const mimeToSend = blob.type || typeHint
+    console.log('[Flow] STT upload mime =', mimeToSend, 'size=', chunksRef.current.reduce((s, b) => s + b.size, 0))
+    console.log('[Flow] æº–å??¼å« STT APIï¼Œbase64 ??100 å­—å?:', base64.substring(0, 100))
+    const { text } = await apiStt(base64, mimeToSend)
+    appendUser(text)
+    // ?¢è©¦?²è?ä¸­ï??ªåœ¨è¨˜æ†¶é«”ä¸­?²å?ï¼Œä?ç«‹å³ä¿å??°æ?æ¡?    // æ¸…ç©º?„éŸ³ç·©è?ï¼Œé??¾è??¶é?
+    chunksRef.current = []
+    const next = currentIndex + 1
+    if (next < questions.length) {
+      // ?¥ä?ä¸€é¡Œå·²?å??‡ç??³æ’­?¾ï??¦å??Šå??Šæ’­
+      await playQuestion(next)
+    } else {
+      // ?€å¾Œä?é¡Œå·²?ç?å®Œæ? - ?¾åœ¨?ä?å­˜å??´é¢è©¦è???      // æ³¨æ?ï¼šæ­¤?•ç? `items` ??setState ?´æ–°?ç??ˆæœ¬ï¼Œç›´?¥ä½¿?¨å??ƒå??´æ?å¾Œä?é¡Œç??ç??ºå¤±
+      // ? æ­¤?‘å€‘æ??•å??€å¾Œç??ç?? å…¥??`items` ?„å‰¯?¬ä¸­
+      console.log('[Flow] ?€å¾Œä?é¡Œå·²?ç?å®Œæ?ï¼Œä?å­˜å??´é¢è©¦è???)
+      const finalItems = items.concat({ role: 'user', text })
+      await saveCompleteInterview(finalItems)
+      
+      // ?ªç„¶çµæ??‚ä?æ¸…ç?è³‡æ?
+      cleanupResources()
+      
+      setIsFinished(true)
+    }
+  }, [appendUser, currentIndex, questions.length, sessionId, isRecording, playQuestion, saveCompleteInterview, cleanupResources, items])
+
+  const endInterview = useCallback(async () => {
+    // ?‹å?çµæ?ï¼šåªæ¸…ç?è³‡æ?ï¼Œä?ä¿å??¸æ?
+    console.log('[Flow] ?‹å?çµæ??¢è©¦ï¼Œæ??†è?æº?)
+    
+    // ä½¿ç”¨?±ç”¨?„æ??†å‡½??    cleanupResources()
+    
+    // é¡å??„ç??‹é?ç½®ï??ªåœ¨ endInterview ä¸­ï?
+    setIsRecording(false)
+    setCurrentVideo(null)
+    setIsPlaying(false)
+    setIsPreparingAudio(false)
+    setFirstAudioReady(false)
+    setVideoPreloadedCount(0)
+  }, [cleanupResources])
+
+  const isConfigReady = playbackMode !== undefined && questions.length > 0
+  const isSessionReady = useMemo(() => {
+    if (!isConfigReady) return false
+    if (playbackMode === 'tts') return firstAudioReady
+    if (playbackMode === 'video') return videoPreloadedCount >= videoPreloadGoalRef.current
+    return false
+  }, [isConfigReady, playbackMode, firstAudioReady, videoPreloadedCount])
+
+  return useMemo(() => ({
+    sessionId,
+    questions,
+    lessons,
+    currentIndex,
+    currentLessonIndex,
+    currentStepIndex,
+    items,
+    isPlaying,
+    isRecording,
+    isPreparingAudio,
+    isFinished,
+    currentVideo,
+    playbackMode,
+    // readiness flags
+    isConfigReady,
+    firstAudioReady,
+    videoPreloadedCount,
+    videoPreloadGoal: videoPreloadGoalRef.current,
+    isSessionReady,
+    loadQuestions,
+    loadLessonContent,
+    startInterview,
+    playQuestion,
+    prepareQuestionAudio,
+    startRecording,
+    stopRecording,
+    endInterview,
+    cleanupResources, // ?´éœ²æ¸…ç??½æ•¸ä¾?beforeunload ä½¿ç”¨
+    updateTimingData, // ?´éœ²è¨ˆæ??¸æ??´æ–°?½æ•¸
+  }), [
+    sessionId,
+    questions,
+    lessons,
+    currentIndex,
+    currentLessonIndex,
+    currentStepIndex,
+    items,
+    isPlaying,
+    isRecording,
+    isPreparingAudio,
+    isFinished,
+    currentVideo,
+    playbackMode,
+    isConfigReady,
+    firstAudioReady,
+    videoPreloadedCount,
+    isSessionReady,
+    loadQuestions,
+    loadLessonContent,
+    startInterview,
+    playQuestion,
+    prepareQuestionAudio,
+    startRecording,
+    stopRecording,
+    endInterview,
+    cleanupResources,
+    updateTimingData
+  ])
+}
+
+

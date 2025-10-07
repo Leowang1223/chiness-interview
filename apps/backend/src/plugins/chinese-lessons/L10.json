@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L10",
+  "title": "Directions and Transportation",
+  "description": "Learn how to ask for directions and use transport words.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "To ask 'Where is...?', say '…在哪裡？(… zài nǎ lǐ?)'. Example: '地鐵站在哪裡？(Where is the subway station?)'. Try it!",
+      "expected_answer": "地鐵站在哪裡？",
+      "pinyin": "dì tiě zhàn zài nǎ lǐ?",
+      "english_hint": "Where is the subway station?",
+      "encouragement": "Great! You can ask for locations now."
+    },
+    {
+      "id": 2,
+      "teacher": "To say 'Go straight', say '一直走 (yī zhí zǒu)'. To say 'Turn left', say '左轉 (zuǒ zhuǎn)'. Repeat both.",
+      "expected_answer": ["一直走", "左轉"],
+      "pinyin": ["yī zhí zǒu", "zuǒ zhuǎn"],
+      "english_hint": "Go straight, Turn left",
+      "encouragement": "Nice! You can understand directions."
+    },
+    {
+      "id": 3,
+      "teacher": "To ask 'How much is the bus ticket?', say '公車票多少錢？(gōng chē piào duō shǎo qián?)'.",
+      "expected_answer": "公車票多少錢？",
+      "pinyin": "gōng chē piào duō shǎo qián?",
+      "english_hint": "How much is the bus ticket?",
+      "encouragement": "Excellent! You can take public transport now."
+    }
+  ],
+  "review": {
+    "summary": "You learned how to ask directions and about transportation.",
+    "mission": "Next time, try to ask me how to go somewhere."
+  }
+}

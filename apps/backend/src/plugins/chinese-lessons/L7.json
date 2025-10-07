@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L7",
+  "title": "Food and Drinks",
+  "description": "Learn how to name and order food and drinks.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "'水 (shuǐ)' means 'water', '茶 (chá)' means 'tea'. Repeat after me: '水, 茶'.",
+      "expected_answer": ["水", "茶"],
+      "pinyin": ["shuǐ", "chá"],
+      "english_hint": "water, tea",
+      "encouragement": "Good! You know common drinks."
+    },
+    {
+      "id": 2,
+      "teacher": "To say 'I want water', say '我要水 (wǒ yào shuǐ)'. Try it!",
+      "expected_answer": "我要水",
+      "pinyin": "wǒ yào shuǐ",
+      "english_hint": "I want water",
+      "encouragement": "Nice! You can order drinks now."
+    },
+    {
+      "id": 3,
+      "teacher": "To ask politely, say '請給我水 (qǐng gěi wǒ shuǐ)' = 'Please give me water'.",
+      "expected_answer": "請給我水",
+      "pinyin": "qǐng gěi wǒ shuǐ",
+      "english_hint": "Please give me water",
+      "encouragement": "Excellent! That's polite Chinese."
+    }
+  ],
+  "review": {
+    "summary": "You learned how to order drinks.",
+    "mission": "Next time, order food or drinks in Chinese."
+  }
+}

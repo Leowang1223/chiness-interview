@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L4",
+  "title": "Numbers and Age",
+  "description": "Learn basic numbers and how to talk about age.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "Numbers 1–3 in Chinese are: 一 (yī) = 1, 二 (èr) = 2, 三 (sān) = 3. Repeat after me: '一二三 (yī èr sān)'.",
+      "expected_answer": "一二三",
+      "pinyin": "yī èr sān",
+      "english_hint": "1, 2, 3",
+      "encouragement": "Good! Numbers are easy to start with."
+    },
+    {
+      "id": 2,
+      "teacher": "To ask 'How old are you?', say '你几岁？(nǐ jǐ suì?)'. Try it!",
+      "expected_answer": "你几岁？",
+      "pinyin": "nǐ jǐ suì?",
+      "english_hint": "How old are you?",
+      "encouragement": "Nice! You learned how to ask age."
+    },
+    {
+      "id": 3,
+      "teacher": "To answer, say '我二十岁 (wǒ èr shí suì)' = 'I am 20 years old'. Try it now!",
+      "expected_answer": "我二十岁",
+      "pinyin": "wǒ èr shí suì",
+      "english_hint": "I am 20 years old",
+      "encouragement": "Excellent! You can say your age now."
+    }
+  ],
+  "review": {
+    "summary": "You learned numbers and how to ask/answer age.",
+    "mission": "Tell me your age next time."
+  }
+}

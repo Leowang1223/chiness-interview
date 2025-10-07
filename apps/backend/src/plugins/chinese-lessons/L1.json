@@ -1,0 +1,43 @@
+{
+  "lesson_id": "L1",
+  "title": "Self Introduction",
+  "description": "Learn how to say hello and introduce yourself in Chinese.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "In Chinese, we say '你好 (nǐ hǎo)' which means 'hello'. Please try saying '你好'.",
+      "expected_answer": "你好",
+      "pinyin": "nǐ hǎo",
+      "english_hint": "hello",
+      "encouragement": "Great job! You just learned your first Chinese phrase 👏"
+    },
+    {
+      "id": 2,
+      "teacher": "Now let's learn to introduce yourself. In Chinese, '我是 (wǒ shì)' means 'I am'. For example: '我是學生 (wǒ shì xué shēng)' = 'I am a student'. Please try saying it.",
+      "expected_answer": "我是學生",
+      "pinyin": "wǒ shì xué shēng",
+      "english_hint": "I am a student",
+      "encouragement": "Excellent! Now you can introduce yourself."
+    },
+    {
+      "id": 3,
+      "teacher": "Can you make your own sentence with '我是 (wǒ shì)'? For example: '我是老師 (I am a teacher)' or '我是美國人 (I am American)'.",
+      "expected_answer": ["我是老師", "我是美國人"],
+      "pinyin_examples": ["wǒ shì lǎo shī", "wǒ shì měi guó rén"],
+      "english_hint": "I am ... (teacher, American)",
+      "encouragement": "Nice work! You can now use '我是…' flexibly 🎉"
+    },
+    {
+      "id": 4,
+      "teacher": "Let’s review. Say: '你好，我是學生 (nǐ hǎo, wǒ shì xué shēng)' which means 'Hello, I am a student'.",
+      "expected_answer": "你好，我是學生",
+      "pinyin": "nǐ hǎo, wǒ shì xué shēng",
+      "english_hint": "Hello, I am a student",
+      "encouragement": "Perfect! You completed Lesson 1 🎊"
+    }
+  ],
+  "review": {
+    "summary": "You learned how to say hello and introduce yourself.",
+    "mission": "Next time, tell me who you are."
+  }
+}

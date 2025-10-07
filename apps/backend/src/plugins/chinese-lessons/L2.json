@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L2",
+  "title": "Greetings and Responses",
+  "description": "Learn basic greetings and how to respond politely.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "If someone says '你好 (nǐ hǎo)' = 'hello', you can reply with the same: '你好'. Try it!",
+      "expected_answer": "你好",
+      "pinyin": "nǐ hǎo",
+      "english_hint": "hello",
+      "encouragement": "Good job! This is the most common response."
+    },
+    {
+      "id": 2,
+      "teacher": "To ask 'How are you?' in Chinese, say '你好吗？(nǐ hǎo ma?)'. Please try saying it.",
+      "expected_answer": "你好吗？",
+      "pinyin": "nǐ hǎo ma?",
+      "english_hint": "How are you?",
+      "encouragement": "Well done! This is a very common greeting."
+    },
+    {
+      "id": 3,
+      "teacher": "To answer 'I am fine', say '我很好 (wǒ hěn hǎo)'. Try it now!",
+      "expected_answer": "我很好",
+      "pinyin": "wǒ hěn hǎo",
+      "english_hint": "I am fine",
+      "encouragement": "Excellent! You can now do a simple greeting."
+    }
+  ],
+  "review": {
+    "summary": "You learned '你好', '你好吗？', and '我很好'.",
+    "mission": "Next time, greet me first!"
+  }
+}

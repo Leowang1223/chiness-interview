@@ -1,0 +1,39 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-05T11:48:02.068Z",
+    "answer": "喂,你好,我是楊博,目前在復興高中就讀。 好,目前我的專長是數學跟英文。 那很希望能夠加入到這間學校,能夠跟更多優秀的人學習。",
+    "answeredAt": "2025-09-05T11:48:02.068Z",
+    "thinkingTime": 6,
+    "answeringTime": 15
+  },
+  {
+    "index": 1,
+    "question": "你在過去學習歷程中，最具代表性的成果是什麼",
+    "askedAt": "2025-09-05T11:48:02.082Z",
+    "answer": "具體的貢獻 喂喂喂 喂",
+    "answeredAt": "2025-09-05T11:48:02.082Z",
+    "thinkingTime": 0,
+    "answeringTime": 4
+  },
+  {
+    "index": 2,
+    "question": "你對未來五年或十年的規劃是什麼",
+    "askedAt": "2025-09-05T11:48:02.087Z",
+    "answer": "沒有什麼規劃",
+    "answeredAt": "2025-09-05T11:48:02.087Z",
+    "thinkingTime": 0,
+    "answeringTime": 2
+  },
+  {
+    "index": 3,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-05T11:48:02.090Z",
+    "answer": "經流,還有消費者物價",
+    "answeredAt": "2025-09-05T11:48:02.090Z",
+    "completed": true,
+    "thinkingTime": 0,
+    "answeringTime": 4
+  }
+]

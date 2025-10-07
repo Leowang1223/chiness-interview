@@ -1,0 +1,39 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-02T13:10:18.027Z",
+    "answer": "應該 應該",
+    "answeredAt": "2025-09-02T13:10:18.027Z",
+    "thinkingTime": 1,
+    "answeringTime": 2
+  },
+  {
+    "index": 1,
+    "question": "你在過去學習歷程中，最具代表性的成果是什麼",
+    "askedAt": "2025-09-02T13:10:18.047Z",
+    "answer": "創 Google 嗎?\n我是用 Google 的, 但我不是創 Google 的。\n什麼意思?",
+    "answeredAt": "2025-09-02T13:10:18.047Z",
+    "thinkingTime": 0,
+    "answeringTime": 6
+  },
+  {
+    "index": 2,
+    "question": "你對未來五年或十年的規劃是什麼",
+    "askedAt": "2025-09-02T13:10:18.053Z",
+    "answer": "你會希望我這邊怎麼樣去把它寫出來。 你自己想",
+    "answeredAt": "2025-09-02T13:10:18.053Z",
+    "thinkingTime": 20,
+    "answeringTime": 4
+  },
+  {
+    "index": 3,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-02T13:10:18.057Z",
+    "answer": "欸,我在想,如果 我還是維持原本這個 燈泡的,然後 背脊,用這種燈泡的。 這跟這片不大嗎? 什麼意思? 就我不要換這個人的。 我還是給他這樣子。 這是第一張圖。 就是第一張圖換這樣,然後其他還是這個類。 品質會很低。 這樣是可以的嗎? 還是應該換成它。 為什麼不行? 就是 後面那一張 後面還是沒有已經要換成",
+    "answeredAt": "2025-09-02T13:10:18.057Z",
+    "completed": true,
+    "thinkingTime": 1,
+    "answeringTime": 50
+  }
+]

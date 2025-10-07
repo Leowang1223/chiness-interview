@@ -1,0 +1,39 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-02T12:25:48.912Z",
+    "answer": "嗯嗯嗯嗯嗯嗯嗯",
+    "answeredAt": "2025-09-02T12:25:48.912Z",
+    "thinkingTime": 0,
+    "answeringTime": 7
+  },
+  {
+    "index": 1,
+    "question": "你在過去學習歷程中，最具代表性的成果是什麼",
+    "askedAt": "2025-09-02T12:25:48.919Z",
+    "answer": "嗯",
+    "answeredAt": "2025-09-02T12:25:48.919Z",
+    "thinkingTime": 1,
+    "answeringTime": 5
+  },
+  {
+    "index": 2,
+    "question": "你對未來五年或十年的規劃是什麼",
+    "askedAt": "2025-09-02T12:25:48.925Z",
+    "answer": "音訊無法辨識",
+    "answeredAt": "2025-09-02T12:25:48.925Z",
+    "thinkingTime": 0,
+    "answeringTime": 10
+  },
+  {
+    "index": 3,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-02T12:25:48.928Z",
+    "answer": "嗯",
+    "answeredAt": "2025-09-02T12:25:48.928Z",
+    "completed": true,
+    "thinkingTime": 3,
+    "answeringTime": 4
+  }
+]

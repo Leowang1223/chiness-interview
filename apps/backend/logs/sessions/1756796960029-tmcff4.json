@@ -1,0 +1,21 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-02T07:09:49.914Z",
+    "answer": "音訊無法辨識",
+    "answeredAt": "2025-09-02T07:09:49.914Z",
+    "thinkingTime": 0,
+    "answeringTime": 3
+  },
+  {
+    "index": 1,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-02T07:09:49.918Z",
+    "answer": "音訊無法辨識",
+    "answeredAt": "2025-09-02T07:09:49.918Z",
+    "completed": true,
+    "thinkingTime": 0,
+    "answeringTime": 5
+  }
+]

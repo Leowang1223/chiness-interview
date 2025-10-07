@@ -1,0 +1,35 @@
+{
+  "lesson_id": "L9",
+  "title": "Shopping",
+  "description": "Learn how to ask for prices and sizes.",
+  "steps": [
+    {
+      "id": 1,
+      "teacher": "To ask 'How much is this?', say '這個多少錢？(zhè gè duō shǎo qián?)'.",
+      "expected_answer": "這個多少錢？",
+      "pinyin": "zhè gè duō shǎo qián?",
+      "english_hint": "How much is this?",
+      "encouragement": "Good job! That's very useful for shopping."
+    },
+    {
+      "id": 2,
+      "teacher": "To say 'Too expensive', say '太貴了 (tài guì le)'. Try it!",
+      "expected_answer": "太貴了",
+      "pinyin": "tài guì le",
+      "english_hint": "Too expensive",
+      "encouragement": "Well done! You can bargain now."
+    },
+    {
+      "id": 3,
+      "teacher": "To ask 'Do you have a cheaper one?', say '有便宜一點的嗎？(yǒu pián yí yī diǎn de ma?)'.",
+      "expected_answer": "有便宜一點的嗎？",
+      "pinyin": "yǒu pián yí yī diǎn de ma?",
+      "english_hint": "Do you have a cheaper one?",
+      "encouragement": "Excellent! You're learning survival Chinese."
+    }
+  ],
+  "review": {
+    "summary": "You learned shopping phrases and bargaining.",
+    "mission": "Next time, practice shopping with me!"
+  }
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "index": 0,
+    "question": "請簡單介紹你自己",
+    "askedAt": "2025-09-03T14:15:59.165Z",
+    "answer": "別說再見\n我已經開始了想你\n你在哪裡",
+    "answeredAt": "2025-09-03T14:15:59.165Z",
+    "thinkingTime": 0,
+    "answeringTime": 7
+  },
+  {
+    "index": 1,
+    "question": "你在過去學習歷程中，最具代表性的成果是什麼",
+    "askedAt": "2025-09-03T14:15:59.169Z",
+    "answer": "聽海的聲音 讓我想起你 曾說過愛我永不分離 為什麼你卻離我而去 讓我獨自面對這回憶 傷心淚流不停 卻無法忘記你愛我愛你",
+    "answeredAt": "2025-09-03T14:15:59.169Z",
+    "thinkingTime": 0,
+    "answeringTime": 25
+  },
+  {
+    "index": 2,
+    "question": "你對未來五年或十年的規劃是什麼",
+    "askedAt": "2025-09-03T14:15:59.175Z",
+    "answer": "音訊無法辨識",
+    "answeredAt": "2025-09-03T14:15:59.175Z",
+    "thinkingTime": 1,
+    "answeringTime": 14
+  },
+  {
+    "index": 3,
+    "question": "你最大的優勢與劣勢是什麼",
+    "askedAt": "2025-09-03T14:15:59.178Z",
+    "answer": "音訊無法辨識",
+    "answeredAt": "2025-09-03T14:15:59.178Z",
+    "completed": true,
+    "thinkingTime": 0,
+    "answeringTime": 5
+  }
+]
